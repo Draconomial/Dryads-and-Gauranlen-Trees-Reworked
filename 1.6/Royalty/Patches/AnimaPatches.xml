@@ -19,4 +19,20 @@
     </value>
   </Operation>
 
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName="AnimusStone"]/stealable</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>Defs/ThingDef[defName="AnimusStone"]</xpath>
+      <value>
+        <stealable>false</stealable>
+      </value>
+    </nomatch>
+    <match Class="PatchOperationReplace">
+      <xpath>Defs/ThingDef[defName="AnimusStone"]/stealable</xpath>
+      <value>
+        <stealable>false</stealable>
+      </value>
+    </match>
+  </Operation>
+
 </Patch>
