@@ -34,10 +34,13 @@ namespace Dryad
         public int GetDryadCount(List<(Building thing, float distance)> thingsFound, CompNewTreeConnection treeComp)
         {
             (int greaterAmount, int greaterCost) = GetGreaterDryadData(thingsFound, treeComp);
-            int amount = dryadCount + dryadPerThing.Sum(pt => pt.CountToSpawn(thingsFound, "dryads"));
             // Vanilla counts every pawn as one. Reserve the additional slots before upgrading.
-            return Math.Max(0, Math.Min(dryadMaxCount, amount) - greaterAmount * (greaterCost - 1));
+            return GetDryadSlotBudget(thingsFound) - greaterAmount * (greaterCost - 1);
         }
+
+        private int GetDryadSlotBudget(List<(Building thing, float distance)> thingsFound) =>
+            Math.Max(0, Math.Min(dryadMaxCount, dryadCount + dryadPerThing.Sum(pt => pt.CountToSpawn(thingsFound, "dryads"))));
+
         public (int amount, int cost) GetGreaterDryadData(List<(Building thing, float distance)> thingsFound, CompNewTreeConnection treeComp)
         {
             if (treeComp?.DryadKind == null)
@@ -46,7 +49,9 @@ namespace Dryad
             }
             if (DryadGreaterLink.GetGreaterVersionOf(treeComp.DryadKind) is DryadGreaterLink link)
             {
-                return (Math.Min(greaterDryadCount + greaterDryadPerThing.Sum(pt => pt.CountToSpawn(thingsFound, "greater_dryads")), dryadMaxCount), link.cost);
+                int cost = Math.Max(1, link.cost);
+                int requested = greaterDryadCount + greaterDryadPerThing.Sum(pt => pt.CountToSpawn(thingsFound, "greater_dryads"));
+                return (Math.Min(requested, GetDryadSlotBudget(thingsFound) / cost), cost);
             }
             else return (0, 0);
         }

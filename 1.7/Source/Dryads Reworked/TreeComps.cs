@@ -681,22 +681,33 @@ namespace Dryad
         {
             if (__instance is not CompNewTreeConnection tree || tree.maxGreater <= 0
                 || tree.Dryads.Count <= tree.MaxDryads || !tree.Dryads.Contains(dryad)
-                || tree.GreaterDryadKind is not PawnKindDef greaterKind)
+                || tree.GreaterDryadKind == null)
             {
                 return;
             }
 
             // Vanilla sorts kinds other than the regular caste first. Keep the supported
             // Greater Dryads when the reserved slots force regular dryads back into the tree.
-            var keepGreater = tree.Dryads.Where(pawn => pawn.kindDef == greaterKind)
-                .OrderByDescending(pawn => pawn.ageTracker.AgeChronologicalTicks)
-                .Take(Math.Min(tree.maxGreater, tree.MaxDryads)).ToList();
+            var keepGreater = tree.SupportedGreaterDryads(tree.GreaterDryadKind).ToList();
             if (keepGreater.Count == 0) return;
             __result = tree.Dryads.Where(pawn => !keepGreater.Contains(pawn))
                 .OrderBy(pawn => pawn.kindDef == tree.DryadKind)
                 .ThenBy(pawn => pawn.ageTracker.AgeChronologicalTicks)
                 .Take(tree.Dryads.Count - tree.MaxDryads).Contains(dryad);
         }
+
+        internal bool IsSupportedGreaterDryad(Pawn pawn)
+        {
+            var greaterKind = GreaterDryadKind;
+            return maxGreater > 0 && greaterKind != null && pawn.kindDef == greaterKind
+                && SupportedGreaterDryads(greaterKind).Contains(pawn);
+        }
+
+        private IEnumerable<Pawn> SupportedGreaterDryads(PawnKindDef greaterKind) =>
+            Dryads.Where(pawn => pawn.kindDef == greaterKind)
+                .OrderByDescending(pawn => pawn.ageTracker.AgeChronologicalTicks)
+                .ThenBy(pawn => pawn.thingIDNumber)
+                .Take(Math.Min(maxGreater, MaxDryads));
 
         /// <summary>
         /// For compatibility with other mods that change the pruning gizmo, we replace it with a fake one that does nothing, so that other mods don't get null reference exceptions, etc.

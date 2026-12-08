@@ -17,7 +17,8 @@ namespace Dryad
             if (connectionComp is CompNewTreeConnection newTreeConnection)
             {
                 if (pawn?.kindDef == null) return true;
-                if (newTreeConnection.DryadKind != pawn.kindDef && newTreeConnection.GreaterDryadKind != pawn.kindDef)
+                // A Greater Dryad can keep its caste only while the current tier supports it.
+                if (newTreeConnection.DryadKind != pawn.kindDef && !newTreeConnection.IsSupportedGreaterDryad(pawn))
                 {
                     return true;
                 }
